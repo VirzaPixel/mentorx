@@ -1,0 +1,1829 @@
+basePath: /
+definitions:
+  dto.CreateStudentRequest:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      major_id:
+        type: integer
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - full_name
+    - password
+    type: object
+  dto.ProfileResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      major_id:
+        type: integer
+      major_name:
+        description: TAMBAHKAN INI
+        type: string
+      nis:
+        type: string
+      photo_url:
+        type: string
+      role:
+        type: string
+      signature_url:
+        type: string
+      updated_at:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.ProgressResponse:
+    properties:
+      attendance_count:
+        type: integer
+      completed_days:
+        type: integer
+      created_at:
+        type: string
+      daily_report_count:
+        type: integer
+      daily_report_graded_count:
+        description: GANTI
+        type: integer
+      id:
+        type: integer
+      last_updated:
+        type: string
+      progress_percentage:
+        type: number
+      total_days:
+        type: integer
+      user_id:
+        type: integer
+    type: object
+  dto.StudentResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: integer
+      major_id:
+        type: integer
+      major_name:
+        type: string
+      nis:
+        type: string
+      role:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.UpdateProfileRequest:
+    properties:
+      full_name:
+        type: string
+      password:
+        type: string
+    type: object
+  dto.UpdateStudentRequest:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      major_id:
+        type: integer
+      nis:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    type: object
+  gin.H:
+    additionalProperties: {}
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@pkl.com
+    name: API Support
+  description: API Documentation untuk Sistem PKL
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: PKL Backend API
+  version: "1.0"
+paths:
+  /:
+    get:
+      consumes:
+      - application/json
+      description: Check if server is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"message": "Server is running", "time": "2026-02-09T20:01:24+07:00"}'
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Health Check
+      tags:
+      - Public
+  /api/attendances/photo/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get attendance photo by ID
+      parameters:
+      - description: Attendance ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: morning
+        description: 'Photo type: morning or afternoon'
+        enum:
+        - morning
+        - afternoon
+        in: query
+        name: type
+        type: string
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: '{"error": "Foto tidak ditemukan"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Attendance Photo
+      tags:
+      - Public
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login with email/username and password
+      parameters:
+      - description: Login credentials
+        in: body
+        name: credentials
+        required: true
+        schema:
+          additionalProperties:
+            type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "token": "jwt-token-here", "user": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Email/Username dan password harus diisi"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Email/Username atau password salah"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: User Login
+      tags:
+      - Auth
+  /api/guru/attendances:
+    get:
+      consumes:
+      - application/json
+      description: Get all student attendances (guru only)
+      parameters:
+      - description: Filter by student user ID
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by date (YYYY-MM-DD)
+        in: query
+        name: date
+        type: string
+      - description: Filter by start date (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: Filter by end date (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      - description: Filter by major ID
+        in: query
+        name: major_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get All Attendances (Guru)
+      tags:
+      - Guru - Attendances
+  /api/guru/majors:
+    get:
+      consumes:
+      - application/json
+      description: Get list of all majors (guru only)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get All Majors (Guru)
+      tags:
+      - Guru - Majors
+    post:
+      consumes:
+      - application/json
+      description: Create a new major (guru only)
+      parameters:
+      - description: Major data
+        in: body
+        name: major
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{"success": true, "message": "Major created", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Major (Guru)
+      tags:
+      - Guru - Majors
+  /api/guru/majors/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a major (guru only)
+      parameters:
+      - description: Major ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Major deleted"}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Major not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Major (Guru)
+      tags:
+      - Guru - Majors
+    put:
+      consumes:
+      - application/json
+      description: Update major information (guru only)
+      parameters:
+      - description: Major ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated major data
+        in: body
+        name: major
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Major updated", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Major not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Major (Guru)
+      tags:
+      - Guru - Majors
+  /api/guru/progress:
+    get:
+      consumes:
+      - application/json
+      description: Get progress tracking for all students (guru only)
+      parameters:
+      - description: Filter by student user ID
+        in: query
+        name: user_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Student Progress (Guru)
+      tags:
+      - Guru - Progress
+  /api/guru/reports/daily:
+    get:
+      consumes:
+      - application/json
+      description: Get all student daily reports (guru only)
+      parameters:
+      - description: Filter by student user ID
+        in: query
+        name: user_id
+        type: string
+      - description: Filter by date (YYYY-MM-DD)
+        in: query
+        name: date
+        type: string
+      - description: Filter by start date
+        in: query
+        name: start_date
+        type: string
+      - description: Filter by end date
+        in: query
+        name: end_date
+        type: string
+      - description: Filter by grade status (graded/ungraded)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Daily Reports (Guru)
+      tags:
+      - Guru - Daily Reports
+  /api/guru/reports/daily/{id}/grade:
+    post:
+      consumes:
+      - application/json
+      description: Grade a student's daily report (guru only)
+      parameters:
+      - description: Daily Report ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Grading data
+        in: body
+        name: grading
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Report graded successfully",
+            "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Report not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Grade Daily Report (Guru)
+      tags:
+      - Guru - Daily Reports
+  /api/guru/schedules:
+    post:
+      consumes:
+      - application/json
+      description: Create a new weekly schedule (guru only)
+      parameters:
+      - description: Schedule data
+        in: body
+        name: schedule
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{"success": true, "message": "Schedule created", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Schedule (Guru)
+      tags:
+      - Guru - Schedules
+  /api/guru/schedules/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a schedule (guru only)
+      parameters:
+      - description: Schedule ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Schedule deleted"}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Schedule not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Schedule (Guru)
+      tags:
+      - Guru - Schedules
+    put:
+      consumes:
+      - application/json
+      description: Update an existing schedule (guru only)
+      parameters:
+      - description: Schedule ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated schedule data
+        in: body
+        name: schedule
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Schedule updated", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Schedule not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Schedule (Guru)
+      tags:
+      - Guru - Schedules
+  /api/guru/students:
+    get:
+      consumes:
+      - application/json
+      description: Get list of all students (guru only)
+      parameters:
+      - description: Filter by major ID
+        in: query
+        name: major_id
+        type: string
+      - description: Search by name or username
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get All Students (Guru)
+      tags:
+      - Guru - Students
+    post:
+      consumes:
+      - application/json
+      description: Create a new student account (guru only)
+      parameters:
+      - description: Student data
+        in: body
+        name: student
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{"success": true, "message": "Student created", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: '{"error": "Email/Username already exists"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Student (Guru)
+      tags:
+      - Guru - Students
+  /api/guru/students/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a student account (guru only)
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Student deleted"}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Student not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Student (Guru)
+      tags:
+      - Guru - Students
+    get:
+      consumes:
+      - application/json
+      description: Get detailed information of a specific student (guru only)
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Student not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Student Detail (Guru)
+      tags:
+      - Guru - Students
+    put:
+      consumes:
+      - application/json
+      description: Update student information (guru only)
+      parameters:
+      - description: Student ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated student data
+        in: body
+        name: student
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Student updated", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Guru only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Student not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Student (Guru)
+      tags:
+      - Guru - Students
+  /api/profile:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in user profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get User Profile
+      tags:
+      - Profile
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update logged-in user profile
+      parameters:
+      - description: Full Name
+        in: formData
+        name: full_name
+        type: string
+      - description: Username
+        in: formData
+        name: username
+        type: string
+      - description: Email
+        in: formData
+        name: email
+        type: string
+      - description: Phone
+        in: formData
+        name: phone
+        type: string
+      - description: Address
+        in: formData
+        name: address
+        type: string
+      - description: Profile Photo
+        in: formData
+        name: photo
+        type: file
+      - description: Signature Image
+        in: formData
+        name: signature
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Profile berhasil diupdate",
+            "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update User Profile
+      tags:
+      - Profile
+  /api/profile/photo:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in user profile photo
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Photo tidak ditemukan"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Profile Photo
+      tags:
+      - Profile
+  /api/profile/signature:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in user signature image
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Signature tidak ditemukan"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get User Signature
+      tags:
+      - Profile
+  /api/profile/signature/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get user signature image by user ID
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: '{"error": "Signature tidak ditemukan"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Signature by ID
+      tags:
+      - Public
+  /api/reports/daily/{id}/grade:
+    get:
+      consumes:
+      - application/json
+      description: Get grade information for a daily report (accessible by both guru
+        and siswa)
+      parameters:
+      - description: Daily Report ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Grade not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Daily Report Grade
+      tags:
+      - Daily Reports
+  /api/reports/daily/photo/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Get daily report photo by ID
+      parameters:
+      - description: Daily Report ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - image/jpeg
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: '{"error": "Foto tidak ditemukan"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get Daily Report Photo
+      tags:
+      - Public
+  /api/schedules:
+    get:
+      consumes:
+      - application/json
+      description: Get weekly schedules (accessible by both guru and siswa)
+      parameters:
+      - description: Filter by user ID (guru only)
+        in: query
+        name: user_id
+        type: string
+      - description: Week start date (YYYY-MM-DD)
+        in: query
+        name: week_start
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get Schedules
+      tags:
+      - Schedules
+  /api/siswa/attendances:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Create a new attendance record with photo (siswa only)
+      parameters:
+      - description: Attendance type
+        enum:
+        - morning
+        - afternoon
+        in: formData
+        name: type
+        required: true
+        type: string
+      - description: Attendance photo
+        in: formData
+        name: photo
+        required: true
+        type: file
+      - description: 'Date (YYYY-MM-DD), default: today'
+        in: formData
+        name: date
+        type: string
+      - description: Additional notes
+        in: formData
+        name: notes
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{"success": true, "message": "Absensi berhasil", "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Siswa only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: '{"error": "Anda sudah absen pagi/sore hari ini"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Attendance (Siswa)
+      tags:
+      - Siswa - Attendances
+  /api/siswa/attendances/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete attendance record (siswa only)
+      parameters:
+      - description: Attendance ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Absensi berhasil dihapus"}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Not your attendance"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Attendance not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Attendance (Siswa)
+      tags:
+      - Siswa - Attendances
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update attendance record (siswa only)
+      parameters:
+      - description: Attendance ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated notes
+        in: formData
+        name: notes
+        type: string
+      - description: Updated morning photo
+        in: formData
+        name: morning_photo
+        type: file
+      - description: Updated afternoon photo
+        in: formData
+        name: afternoon_photo
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Absensi berhasil diupdate",
+            "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Not your attendance"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Attendance not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Attendance (Siswa)
+      tags:
+      - Siswa - Attendances
+  /api/siswa/attendances/me:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in student's attendances (siswa only)
+      parameters:
+      - description: Filter by date (YYYY-MM-DD)
+        in: query
+        name: date
+        type: string
+      - description: Filter by month (YYYY-MM)
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Siswa only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get My Attendances (Siswa)
+      tags:
+      - Siswa - Attendances
+  /api/siswa/progress/me:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in student's progress tracking (siswa only)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Siswa only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get My Progress (Siswa)
+      tags:
+      - Siswa - Progress
+  /api/siswa/reports/daily:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Create a new daily report with photo (siswa only)
+      parameters:
+      - description: 'Date (YYYY-MM-DD), default: today'
+        in: formData
+        name: date
+        type: string
+      - description: Activity description
+        in: formData
+        name: activity
+        required: true
+        type: string
+      - description: Additional notes
+        in: formData
+        name: notes
+        type: string
+      - description: Activity photo
+        in: formData
+        name: photo
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: '{"success": true, "message": "Daily report created", "data":
+            {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Siswa only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Daily Report (Siswa)
+      tags:
+      - Siswa - Daily Reports
+  /api/siswa/reports/daily/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete daily report (siswa only)
+      parameters:
+      - description: Daily Report ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Daily report deleted"}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Not your report"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Report not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Daily Report (Siswa)
+      tags:
+      - Siswa - Daily Reports
+    put:
+      consumes:
+      - multipart/form-data
+      description: Update daily report (siswa only)
+      parameters:
+      - description: Daily Report ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated activity description
+        in: formData
+        name: activity
+        type: string
+      - description: Updated notes
+        in: formData
+        name: notes
+        type: string
+      - description: Updated photo
+        in: formData
+        name: photo
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "message": "Daily report updated", "data":
+            {...}}'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: '{"error": "Bad request"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Not your report"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: '{"error": "Report not found"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Daily Report (Siswa)
+      tags:
+      - Siswa - Daily Reports
+  /api/siswa/reports/daily/me:
+    get:
+      consumes:
+      - application/json
+      description: Get logged-in student's daily reports (siswa only)
+      parameters:
+      - description: Filter by date (YYYY-MM-DD)
+        in: query
+        name: date
+        type: string
+      - description: Filter by month (YYYY-MM)
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"success": true, "data": [...]}'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: '{"error": "Unauthorized"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: '{"error": "Forbidden - Siswa only"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: '{"error": "Internal server error"}'
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get My Daily Reports (Siswa)
+      tags:
+      - Siswa - Daily Reports
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT Authorization header using the Bearer scheme. Example: "Bearer
+      {token}"'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

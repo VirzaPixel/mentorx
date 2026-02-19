@@ -1,0 +1,635 @@
+{
+  "info": {
+    "name": "PKL Backend API",
+    "description": "API Collection untuk Sistem PKL (Praktik Kerja Lapangan)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "pkl-backend-api",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Get Attendance Photo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/attendances/photo/:id?type=morning",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendances", "photo", ":id"],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "morning",
+                  "description": "morning or afternoon"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"siswa@test.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "full_name",
+                  "value": "Updated Name",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "signature",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Guru",
+      "item": [
+        {
+          "name": "Schedules",
+          "item": [
+            {
+              "name": "Get Schedules",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/schedules",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "schedules"]
+                }
+              }
+            },
+            {
+              "name": "Create Schedule",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"major_id\": 1,\n  \"title\": \"Week 1 Schedule\",\n  \"start_date\": \"2026-02-10\",\n  \"end_date\": \"2026-02-14\",\n  \"description\": \"First week\",\n  \"days\": [\n    {\n      \"day_name\": \"Senin\",\n      \"date\": \"2026-02-10\",\n      \"work_start_time\": \"08:00\",\n      \"work_end_time\": \"16:00\",\n      \"break_start_time\": \"12:00\",\n      \"break_end_time\": \"13:00\",\n      \"activity\": \"Introduction\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/guru/schedules",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "schedules"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Attendances",
+          "item": [
+            {
+              "name": "Get All Attendances",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/guru/attendances",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "attendances"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daily Reports",
+          "item": [
+            {
+              "name": "Get Daily Reports",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/guru/reports/daily",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "reports", "daily"]
+                }
+              }
+            },
+            {
+              "name": "Grade Daily Report",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"grade\": \"85\",\n  \"feedback\": \"Good work!\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/guru/reports/daily/:id/grade",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "reports", "daily", ":id", "grade"],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Students",
+          "item": [
+            {
+              "name": "Get All Students",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/guru/students",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "students"]
+                }
+              }
+            },
+            {
+              "name": "Create Student",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"student@test.com\",\n  \"password\": \"password123\",\n  \"full_name\": \"New Student\",\n  \"major_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/guru/students",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "students"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Majors",
+          "item": [
+            {
+              "name": "Get All Majors",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/guru/majors",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "majors"]
+                }
+              }
+            },
+            {
+              "name": "Create Major",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Teknik Informatika\",\n  \"description\": \"Jurusan TI\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/guru/majors",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "guru", "majors"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Siswa",
+      "item": [
+        {
+          "name": "Attendances",
+          "item": [
+            {
+              "name": "Get My Attendances",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/siswa/attendances/me",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "siswa", "attendances", "me"]
+                }
+              }
+            },
+            {
+              "name": "Create Attendance",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "type",
+                      "value": "morning",
+                      "type": "text",
+                      "description": "morning or afternoon"
+                    },
+                    {
+                      "key": "photo",
+                      "type": "file",
+                      "src": ""
+                    },
+                    {
+                      "key": "date",
+                      "value": "2026-02-13",
+                      "type": "text"
+                    },
+                    {
+                      "key": "notes",
+                      "value": "Catatan absensi",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/siswa/attendances",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "siswa", "attendances"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daily Reports",
+          "item": [
+            {
+              "name": "Get My Daily Reports",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/siswa/reports/daily/me",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "siswa", "reports", "daily", "me"]
+                }
+              }
+            },
+            {
+              "name": "Create Daily Report",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "date",
+                      "value": "2026-02-13",
+                      "type": "text"
+                    },
+                    {
+                      "key": "activity",
+                      "value": "Membuat dokumentasi API",
+                      "type": "text"
+                    },
+                    {
+                      "key": "notes",
+                      "value": "Catatan tambahan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "photo",
+                      "type": "file",
+                      "src": ""
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/siswa/reports/daily",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "siswa", "reports", "daily"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Progress",
+          "item": [
+            {
+              "name": "Get My Progress",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{jwt_token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/siswa/progress/me",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "siswa", "progress", "me"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.git
+.gitignore
+*.md
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.DS_Store
+.vscode
+.idea
+tmp
+*.tmp
+*.log
+uploads/*
+!uploads/.gitkeep

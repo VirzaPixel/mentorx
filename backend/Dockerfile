@@ -1,37 +1,25 @@
-# Build stage
-FROM golang:1.21-alpine AS builder
-
+FROM golang:alpine AS builder
 WORKDIR /app
 
-# Install build dependencies
-RUN apk add --no-cache git gcc musl-dev
-
-# Copy go mod files
+# Install dependencies (if any)
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Copy source code
+# Copy the rest of the source code
 COPY . .
 
 # Build the application
-RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o main .
+RUN CGO_ENABLED=0 GOOS=linux go build -o main .
 
-# Runtime stage
+# Final stage
 FROM alpine:latest
-
 WORKDIR /app
 
-# Install runtime dependencies
-RUN apk --no-cache add ca-certificates tzdata
-
-# Copy binary from builder
+# Copy the compiled binary from the builder stage
 COPY --from=builder /app/main .
 
-# Create uploads directory
-RUN mkdir -p /app/uploads
-
-# Expose port
+# Expose the API port
 EXPOSE 8080
 
-# Run the application
+# Command to run the executable
 CMD ["./main"]
